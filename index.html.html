@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Makadi Heights — Private Community Marketplace, Hurghada Red Sea" />
+  <title>Makadi Heights — Private Marketplace</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif; background: #F7F8FA; }
+    input::placeholder { color: rgba(255,255,255,0.5); }
+    input:focus { outline: none; border-color: #2E8BC0 !important; }
+    select:focus { outline: none; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #F0F2F5; }
+    ::-webkit-scrollbar-thumb { background: #C8D0DA; border-radius: 3px; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .card { animation: fadeIn 0.3s ease; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // ═══════════════════════════════════
+    // COLORS
+    // ═══════════════════════════════════
+    const C = {
+      navy: "#0B1F3A", navyMid: "#1a3a66", blue: "#1B4F8A",
+      accent: "#2E8BC0", accentLight: "#4AA8D8",
+      gold: "#C9A84C", white: "#FFFFFF", offWhite: "#F7F8FA",
+      g100: "#F0F2F5", g200: "#E2E6EA", g300: "#C8D0DA",
+      g400: "#8A96A4", g500: "#5A6472", g600: "#3A4250",
+      ok: "#27AE60", warn: "#F39C12", red: "#E74C3C",
+    };
+
+    // ═══════════════════════════════════
+    // DATA
+    // ═══════════════════════════════════
+    const SALE = [
+      { id:1, title:"Sea View Villa — Type A", price:8500000, size:380, rooms:5, baths:4, type:"Villa", zone:"Zone A", img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80", views:312, seller:"Ahmed Hassan", phone:"+201001234567", badge:"Featured" },
+      { id:2, title:"Lagoon Twin House", price:5200000, size:240, rooms:4, baths:3, type:"Twin House", zone:"Zone B", img:"https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80", views:189, seller:"Mona Khaled", phone:"+201009876543", badge:null },
+      { id:3, title:"Garden Chalet — Pool Access", price:2800000, size:140, rooms:3, baths:2, type:"Chalet", zone:"Zone A", img:"https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80", views:97, seller:"Omar Sayed", phone:"+201112345678", badge:null },
+      { id:4, title:"Beachfront Corner Villa", price:12500000, size:520, rooms:6, baths:5, type:"Villa", zone:"Zone C", img:"https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=600&q=80", views:534, seller:"Sara Ibrahim", phone:"+201234567890", badge:"New" },
+      { id:5, title:"Studio — Red Sea View", price:980000, size:65, rooms:1, baths:1, type:"Studio", zone:"Zone B", img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80", views:76, seller:"Karim Mostafa", phone:"+201098765432", badge:null },
+      { id:6, title:"Penthouse — Sea & Pool View", price:7200000, size:300, rooms:4, baths:3, type:"Penthouse", zone:"Zone A", img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=600&q=80", views:401, seller:"Nadia Farouk", phone:"+201122334455", badge:"Featured" },
+    ];
+    const RENT = [
+      { id:7, title:"Furnished Sea View Villa", price:35000, unit:"/month", size:320, rooms:4, baths:3, type:"Villa", zone:"Zone A", img:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80", views:201, seller:"Mohamed Ali", phone:"+201011223344", badge:"Furnished" },
+      { id:8, title:"Chalet 3BR — Pool View", price:14000, unit:"/month", size:155, rooms:3, baths:2, type:"Chalet", zone:"Zone B", img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80", views:88, seller:"Dina Ramadan", phone:"+201055667788", badge:null },
+      { id:9, title:"Twin House — Lagoon Access", price:22000, unit:"/month", size:250, rooms:4, baths:3, type:"Twin House", zone:"Zone C", img:"https://images.unsplash.com/photo-1558036117-15d82a90b9b1?w=600&q=80", views:67, seller:"Hassan Tarek", phone:"+201099887766", badge:null },
+    ];
+    const ITEMS = [
+      { id:10, title:'Samsung 75" QLED TV', price:35000, cat:"Electronics", cond:"Like New", img:"https://images.unsplash.com/photo-1593784991095-a205069470b6?w=600&q=80", views:203, seller:"Ali Ahmed", phone:"+201011111111", desc:"Used only 6 months. Perfect condition." },
+      { id:11, title:"Italian Sofa Set 3+2", price:28000, cat:"Furniture", cond:"Good", img:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=600&q=80", views:156, seller:"Rana Samir", phone:"+201022222222", desc:"Genuine leather, excellent quality." },
+      { id:12, title:"LG Inverter AC 2.25HP", price:12000, cat:"Appliances", cond:"Good", img:"https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=600&q=80", views:78, seller:"Khaled Nour", phone:"+201033333333", desc:"2 years old, fully functional." },
+      { id:13, title:"Kids Bedroom Set", price:15000, cat:"Furniture", cond:"Like New", img:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600&q=80", views:91, seller:"Mervat Hassan", phone:"+201044444444", desc:"Complete set with wardrobe and study desk." },
+      { id:14, title:"MacBook Pro M2", price:55000, cat:"Electronics", cond:"Like New", img:"https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=600&q=80", views:445, seller:"Tarek Ibrahim", phone:"+201055555555", desc:"16GB RAM, 512GB SSD." },
+      { id:15, title:"Bosch Washing Machine", price:9500, cat:"Appliances", cond:"Good", img:"https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&q=80", views:62, seller:"Nour Farid", phone:"+201066666666", desc:"8kg fully automatic." },
+    ];
+    const SERVICES = [
+      { id:1, name:"Ahmed Electrician", cat:"Electrician", rating:4.8, reviews:47, phone:"+201011111111", avail:true, img:"https://randomuser.me/api/portraits/men/32.jpg", desc:"15 years experience. Available 24/7 for emergencies.", revList:["Great work, fast and professional — Omar S.","Fixed our panel in 1 hour — Sara K.","Highly recommended — Mohamed R."] },
+      { id:2, name:"Hassan Plumbing", cat:"Plumber", rating:4.6, reviews:33, phone:"+201022222222", avail:true, img:"https://randomuser.me/api/portraits/men/45.jpg", desc:"All plumbing services. Leak detection specialist.", revList:["Fixed our water heater perfectly — Ali M.","Clean work, very professional — Hana T."] },
+      { id:3, name:"AC Tech Pro", cat:"AC Technician", rating:4.9, reviews:89, phone:"+201033333333", avail:true, img:"https://randomuser.me/api/portraits/men/67.jpg", desc:"All brands. Cleaning, maintenance, installation.", revList:["Best AC service in compound — Rania F.","Very knowledgeable and honest — Khaled A.","Fixed our Carrier unit same day — Mona B."] },
+      { id:4, name:"Fix-It Appliances", cat:"Appliances Repair", rating:4.5, reviews:28, phone:"+201044444444", avail:false, img:"https://randomuser.me/api/portraits/men/23.jpg", desc:"Washing machines, fridges, dishwashers.", revList:["Repaired our fridge for cheap — Tamer H."] },
+      { id:5, name:"Makadi Kitchen", cat:"Restaurant", rating:4.7, reviews:156, phone:"+201055555555", avail:true, img:"https://images.unsplash.com/photo-1514190051997-0f6f39ca5cde?w=200&q=80", desc:"Home-cooked meals. Breakfast, lunch, dinner. Delivery inside compound.", revList:["Amazing koshari! — Ola K.","Best mahshi I've had — Ahmed S.","Quick delivery, fresh food — Nadia L."] },
+      { id:6, name:"Ride Express", cat:"Ride Service", rating:4.4, reviews:67, phone:"+201066666666", avail:true, img:"https://randomuser.me/api/portraits/men/78.jpg", desc:"Internal compound transport. Gates pickup & drop.", revList:["Always on time — Sara M.","Very helpful driver — Omar T."] },
+    ];
+
+    const fmt = (n, u="") => `EGP ${Number(n).toLocaleString()}${u}`;
+    const wa = (phone) => {
+      const msg = encodeURIComponent("Hello, I found your listing on Makadi Heights Marketplace.");
+      window.open(`https://wa.me/${phone.replace(/\D/g,"")}?text=${msg}`, "_blank");
+    };
+
+    // ═══════════════════════════════════
+    // SMALL COMPONENTS
+    // ═══════════════════════════════════
+    function Stars({r, sz=13}) {
+      return <span>{[1,2,3,4,5].map(i=><svg key={i} width={sz} height={sz} viewBox="0 0 20 20" fill={i<=Math.round(r)?C.gold:C.g300} style={{marginRight:1}}><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>)}</span>;
+    }
+    function Bdg({text, color=C.accent}) {
+      return <span style={{background:color,color:"#fff",fontSize:10,fontWeight:700,padding:"3px 8px",borderRadius:20,letterSpacing:"0.05em",textTransform:"uppercase"}}>{text}</span>;
+    }
+    function WaBtn({phone, small}) {
+      return <button onClick={()=>wa(phone)} style={{display:"flex",alignItems:"center",gap:small?3:6,background:"#25D366",color:"#fff",border:"none",borderRadius:8,padding:small?"6px 10px":"10px 16px",fontSize:small?11:13,fontWeight:700,cursor:"pointer"}}>
+        <svg width={small?13:15} height={small?13:15} viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        {small ? "WhatsApp" : "Contact on WhatsApp"}
+      </button>;
+    }
+    function Avail({a}) {
+      return <span style={{display:"flex",alignItems:"center",gap:5,fontSize:12,fontWeight:600,color:a?C.ok:C.g400}}>
+        <span style={{width:8,height:8,borderRadius:"50%",background:a?C.ok:C.g400,display:"inline-block",boxShadow:a?`0 0 6px ${C.ok}`:"none"}}/>
+        {a?"Available Now":"Unavailable"}
+      </span>;
+    }
+
+    // ═══════════════════════════════════
+    // MODAL WRAPPER
+    // ═══════════════════════════════════
+    function Modal({children, onClose, title, wide}) {
+      return <div onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.65)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,backdropFilter:"blur(4px)"}}>
+        <div onClick={e=>e.stopPropagation()} style={{background:"#fff",borderRadius:16,width:"100%",maxWidth:wide?880:580,maxHeight:"90vh",overflowY:"auto",boxShadow:"0 25px 60px rgba(0,0,0,0.3)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"18px 22px",borderBottom:`1px solid ${C.g200}`,position:"sticky",top:0,background:"#fff",zIndex:1}}>
+            <h2 style={{margin:0,fontSize:17,fontWeight:700,color:C.navy}}>{title}</h2>
+            <button onClick={onClose} style={{background:C.g100,border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",fontSize:20,color:C.g500,display:"flex",alignItems:"center",justifyContent:"center"}}>×</button>
+          </div>
+          <div style={{padding:22}}>{children}</div>
+        </div>
+      </div>;
+    }
+
+    // ═══════════════════════════════════
+    // AUTH MODAL
+    // ═══════════════════════════════════
+    const IS = {border:`1.5px solid ${C.g200}`,borderRadius:8,padding:"10px 13px",fontSize:14,outline:"none",color:C.navy,width:"100%",boxSizing:"border-box",fontFamily:"inherit"};
+
+    function AuthModal({onClose, onLogin}) {
+      const [mode, setMode] = useState("login");
+      const [step, setStep] = useState(1);
+      const [f, setF] = useState({name:"",email:"",phone:"",password:"",role:"resident",otp:""});
+      const sub = e => {
+        e.preventDefault();
+        if(mode==="register" && step===1){setStep(2);return;}
+        onLogin({name: mode==="register"?f.name:"Ahmed Hassan", email:f.email, role: mode==="register"?f.role:"resident", phone:f.phone||"+201001234567"});
+        onClose();
+      };
+      return <Modal onClose={onClose} title={mode==="login"?"Sign In":"Create Account"}>
+        <div style={{background:C.navy,borderRadius:10,padding:"11px 15px",marginBottom:18,fontSize:12,color:"#A8C4E0",lineHeight:1.6}}>
+          <strong style={{color:C.gold}}>⚠️ Residents Only:</strong> Only verified residents of Makadi Heights may post listings. Admin reserves the right to remove unverified accounts.
+        </div>
+        <div style={{display:"flex",borderRadius:10,overflow:"hidden",border:`1px solid ${C.g200}`,marginBottom:20}}>
+          {["login","register"].map(m=><button key={m} onClick={()=>{setMode(m);setStep(1);}} style={{flex:1,padding:"10px",border:"none",background:mode===m?C.navy:"#fff",color:mode===m?"#fff":C.g500,fontWeight:600,cursor:"pointer",fontSize:14}}>{m==="login"?"Sign In":"Register"}</button>)}
+        </div>
+        {mode==="register" && <div style={{display:"flex",justifyContent:"center",gap:8,marginBottom:18}}>{[1,2].map(s=><div key={s} style={{width:32,height:4,borderRadius:4,background:step>=s?C.accent:C.g200}}/>)}</div>}
+        <form onSubmit={sub} style={{display:"flex",flexDirection:"column",gap:12}}>
+          {mode==="register" && step===1 && <>
+            <input placeholder="Full Name" required value={f.name} onChange={e=>setF({...f,name:e.target.value})} style={IS}/>
+            <input placeholder="Email Address" type="email" required value={f.email} onChange={e=>setF({...f,email:e.target.value})} style={IS}/>
+            <input placeholder="Phone (+20...)" required value={f.phone} onChange={e=>setF({...f,phone:e.target.value})} style={IS}/>
+            <select value={f.role} onChange={e=>setF({...f,role:e.target.value})} style={IS}><option value="resident">Resident</option><option value="service_provider">Service Provider</option></select>
+            <input placeholder="Password" type="password" required value={f.password} onChange={e=>setF({...f,password:e.target.value})} style={IS}/>
+          </>}
+          {mode==="register" && step===2 && <>
+            <p style={{textAlign:"center",color:C.g500,fontSize:13,lineHeight:1.6}}>OTP sent to <strong style={{color:C.navy}}>{f.phone}</strong>. Enter the 6-digit code below.</p>
+            <input placeholder="000000" required value={f.otp} onChange={e=>setF({...f,otp:e.target.value})} style={{...IS,textAlign:"center",fontSize:22,letterSpacing:12,fontWeight:700}} maxLength={6}/>
+            <p style={{textAlign:"center",fontSize:12,color:C.g400}}>Didn't receive it? <span style={{color:C.accent,cursor:"pointer"}}>Resend OTP</span></p>
+          </>}
+          {mode==="login" && <>
+            <input placeholder="Email Address" type="email" required value={f.email} onChange={e=>setF({...f,email:e.target.value})} style={IS}/>
+            <input placeholder="Password" type="password" required value={f.password} onChange={e=>setF({...f,password:e.target.value})} style={IS}/>
+            <div style={{textAlign:"right",fontSize:13,color:C.accent,cursor:"pointer"}}>Forgot Password?</div>
+          </>}
+          <button type="submit" style={{background:C.navy,color:"#fff",border:"none",borderRadius:10,padding:"12px",fontWeight:700,fontSize:15,cursor:"pointer",marginTop:4}}>
+            {mode==="login"?"Sign In":step===1?"Continue →":"Verify & Create Account"}
+          </button>
+        </form>
+      </Modal>;
+    }
+
+    // ═══════════════════════════════════
+    // PROPERTY CARD & DETAIL
+    // ═══════════════════════════════════
+    function PropCard({item, isRent, onClick}) {
+      const [sv, setSv] = useState(false);
+      return <div className="card" style={{background:"#fff",borderRadius:14,overflow:"hidden",boxShadow:"0 2px 16px rgba(11,31,58,0.08)",cursor:"pointer",transition:"transform 0.2s,box-shadow 0.2s"}}
+        onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-4px)";e.currentTarget.style.boxShadow="0 8px 32px rgba(11,31,58,0.15)"}}
+        onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="0 2px 16px rgba(11,31,58,0.08)"}}>
+        <div style={{position:"relative"}} onClick={onClick}>
+          <img src={item.img} alt={item.title} style={{width:"100%",height:195,objectFit:"cover",display:"block"}}/>
+          <div style={{position:"absolute",top:10,left:10,display:"flex",gap:5}}>
+            {item.badge && <Bdg text={item.badge} color={item.badge==="Featured"?C.gold:C.accent}/>}
+            <Bdg text={item.type} color={C.navyMid}/>
+          </div>
+          <button onClick={e=>{e.stopPropagation();setSv(!sv);}} style={{position:"absolute",top:10,right:10,background:sv?C.red:"rgba(255,255,255,0.9)",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+            <svg width={16} height={16} viewBox="0 0 24 24" fill={sv?"#fff":C.g400}><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+          <div style={{position:"absolute",bottom:9,right:9,background:"rgba(0,0,0,0.5)",color:"#fff",fontSize:11,padding:"2px 8px",borderRadius:20}}>👁 {item.views}</div>
+        </div>
+        <div style={{padding:"13px 15px"}} onClick={onClick}>
+          <div style={{fontWeight:700,fontSize:14,color:C.navy,marginBottom:3,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{item.title}</div>
+          <div style={{color:C.accent,fontWeight:800,fontSize:17,marginBottom:7}}>{fmt(item.price, isRent?item.unit:"")}</div>
+          <div style={{display:"flex",gap:10,fontSize:12,color:C.g500,marginBottom:10}}>
+            <span>🛏 {item.rooms}</span><span>🚿 {item.baths}</span><span>📐 {item.size}m²</span>
+          </div>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+            <span style={{fontSize:12,color:C.g400}}>📍 {item.zone}</span>
+            <WaBtn phone={item.phone} small/>
+          </div>
+        </div>
+      </div>;
+    }
+
+    function PropDetail({item, isRent, onClose}) {
+      return <Modal onClose={onClose} title={item.title} wide>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:20}}>
+          <div>
+            <img src={item.img} alt={item.title} style={{width:"100%",height:260,objectFit:"cover",borderRadius:12,marginBottom:10}}/>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+              {[0,1].map(i=><img key={i} src={item.img} style={{width:"100%",height:90,objectFit:"cover",borderRadius:8,filter:"brightness(0.7)"}}/>)}
+            </div>
+          </div>
+          <div>
+            <div style={{color:C.accent,fontWeight:800,fontSize:22,marginBottom:6}}>{fmt(item.price, isRent?item.unit:"")}</div>
+            <div style={{display:"flex",gap:7,marginBottom:12,flexWrap:"wrap"}}>
+              <Bdg text={item.type} color={C.navyMid}/>{item.badge&&<Bdg text={item.badge} color={C.gold}/>}
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:14}}>
+              {[["🛏 Rooms",item.rooms],["🚿 Baths",item.baths],["📐 Area",`${item.size} m²`],["📍 Zone",item.zone]].map(([l,v])=>
+                <div key={l} style={{background:C.g100,borderRadius:8,padding:"9px 11px"}}>
+                  <div style={{fontSize:11,color:C.g400,marginBottom:2}}>{l}</div>
+                  <div style={{fontSize:14,fontWeight:700,color:C.navy}}>{v}</div>
+                </div>
+              )}
+            </div>
+            <div style={{borderTop:`1px solid ${C.g200}`,paddingTop:14,marginBottom:14}}>
+              <div style={{fontSize:12,color:C.g500,marginBottom:3}}>Listed by</div>
+              <div style={{fontWeight:700,color:C.navy,marginBottom:3}}>{item.seller}</div>
+              <div style={{fontSize:12,color:C.ok,display:"flex",alignItems:"center",gap:5}}>
+                <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={C.ok} strokeWidth={2.5}><polyline points="20 6 9 17 4 12"/></svg>
+                Verified Resident
+              </div>
+            </div>
+            <div style={{display:"flex",flexDirection:"column",gap:8}}>
+              <WaBtn phone={item.phone}/>
+              <button style={{background:C.navy,color:"#fff",border:"none",borderRadius:8,padding:"10px",fontWeight:700,cursor:"pointer",fontSize:13}}>💬 Send In-App Message</button>
+              <button style={{background:C.g100,color:C.g600,border:"none",borderRadius:8,padding:"8px",fontWeight:600,cursor:"pointer",fontSize:12}}>🚩 Report Listing</button>
+            </div>
+          </div>
+        </div>
+        <div style={{background:C.g100,borderRadius:8,padding:11,marginTop:14,fontSize:12,color:C.g500,display:"flex",gap:16}}>
+          <span>👁 {item.views} views</span><span>📅 Listed 3 days ago</span><span>🆔 #{item.id}</span>
+        </div>
+      </Modal>;
+    }
+
+    // ═══════════════════════════════════
+    // ITEM CARD & DETAIL
+    // ═══════════════════════════════════
+    function ItemCard({item, onClick}) {
+      const [sv, setSv] = useState(false);
+      const cc = item.cond==="Like New"?C.ok:C.warn;
+      return <div className="card" style={{background:"#fff",borderRadius:14,overflow:"hidden",boxShadow:"0 2px 16px rgba(11,31,58,0.08)",cursor:"pointer",transition:"transform 0.2s,box-shadow 0.2s"}}
+        onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-4px)";e.currentTarget.style.boxShadow="0 8px 32px rgba(11,31,58,0.15)"}}
+        onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="0 2px 16px rgba(11,31,58,0.08)"}}>
+        <div style={{position:"relative"}} onClick={onClick}>
+          <img src={item.img} alt={item.title} style={{width:"100%",height:175,objectFit:"cover",display:"block"}}/>
+          <div style={{position:"absolute",top:10,left:10}}><Bdg text={item.cond} color={cc}/></div>
+          <button onClick={e=>{e.stopPropagation();setSv(!sv);}} style={{position:"absolute",top:10,right:10,background:sv?C.red:"rgba(255,255,255,0.9)",border:"none",borderRadius:"50%",width:32,height:32,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+            <svg width={16} height={16} viewBox="0 0 24 24" fill={sv?"#fff":C.g400}><path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+          </button>
+        </div>
+        <div style={{padding:"13px 15px"}} onClick={onClick}>
+          <div style={{fontSize:11,color:C.accent,fontWeight:600,marginBottom:3}}>{item.cat}</div>
+          <div style={{fontWeight:700,fontSize:14,color:C.navy,marginBottom:3,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{item.title}</div>
+          <div style={{color:C.navy,fontWeight:800,fontSize:16,marginBottom:8}}>{fmt(item.price)}</div>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+            <span style={{fontSize:12,color:C.g400}}>👤 {item.seller}</span>
+            <WaBtn phone={item.phone} small/>
+          </div>
+        </div>
+      </div>;
+    }
+
+    function ItemDetail({item, onClose}) {
+      return <Modal onClose={onClose} title={item.title}>
+        <img src={item.img} alt={item.title} style={{width:"100%",height:240,objectFit:"cover",borderRadius:12,marginBottom:14}}/>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
+          <div>
+            <div style={{color:C.accent,fontWeight:800,fontSize:21,marginBottom:5}}>{fmt(item.price)}</div>
+            <div style={{display:"flex",gap:7}}><Bdg text={item.cat} color={C.navyMid}/><Bdg text={item.cond} color={item.cond==="Like New"?C.ok:C.warn}/></div>
+          </div>
+          <span style={{fontSize:12,color:C.g400}}>👁 {item.views} views</span>
+        </div>
+        <p style={{color:C.g600,fontSize:14,lineHeight:1.7,marginBottom:14}}>{item.desc}</p>
+        <div style={{borderTop:`1px solid ${C.g200}`,paddingTop:12,marginBottom:14}}>
+          <div style={{fontWeight:700,color:C.navy}}>{item.seller}</div>
+          <div style={{fontSize:12,color:C.ok,display:"flex",alignItems:"center",gap:5,marginTop:3}}>
+            <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke={C.ok} strokeWidth={2.5}><polyline points="20 6 9 17 4 12"/></svg>
+            Verified Resident
+          </div>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <WaBtn phone={item.phone}/>
+          <button style={{background:C.g100,color:C.g600,border:"none",borderRadius:8,padding:"8px",fontWeight:600,cursor:"pointer",fontSize:12}}>🚩 Report Listing</button>
+        </div>
+      </Modal>;
+    }
+
+    // ═══════════════════════════════════
+    // SERVICE CARD & DETAIL
+    // ═══════════════════════════════════
+    const ICONS = {Electrician:"⚡",Plumber:"🔧","AC Technician":"❄️","Appliances Repair":"🔨",Restaurant:"🍽️","Ride Service":"🚗"};
+
+    function ServiceCard({svc, onClick}) {
+      return <div className="card" style={{background:"#fff",borderRadius:14,padding:18,boxShadow:"0 2px 16px rgba(11,31,58,0.08)",cursor:"pointer",transition:"transform 0.2s,box-shadow 0.2s"}}
+        onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-4px)";e.currentTarget.style.boxShadow="0 8px 32px rgba(11,31,58,0.15)"}}
+        onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow="0 2px 16px rgba(11,31,58,0.08)"}}
+        onClick={onClick}>
+        <div style={{display:"flex",gap:12,marginBottom:12}}>
+          <img src={svc.img} style={{width:58,height:58,borderRadius:"50%",objectFit:"cover",border:`2px solid ${C.g200}`}}/>
+          <div style={{flex:1}}>
+            <div style={{fontWeight:700,fontSize:15,color:C.navy,marginBottom:2}}>{svc.name}</div>
+            <div style={{fontSize:12,color:C.g400,marginBottom:5}}>{ICONS[svc.cat]} {svc.cat}</div>
+            <div style={{display:"flex",alignItems:"center",gap:5}}>
+              <Stars r={svc.rating}/>
+              <span style={{fontSize:12,fontWeight:700,color:C.gold}}>{svc.rating}</span>
+              <span style={{fontSize:12,color:C.g400}}>({svc.reviews})</span>
+            </div>
+          </div>
+        </div>
+        <div style={{fontSize:13,color:C.g500,marginBottom:10,lineHeight:1.5,overflow:"hidden",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical"}}>{svc.desc}</div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <Avail a={svc.avail}/><WaBtn phone={svc.phone} small/>
+        </div>
+      </div>;
+    }
+
+    function ServiceDetail({svc, onClose}) {
+      return <Modal onClose={onClose} title={svc.name}>
+        <div style={{display:"flex",gap:14,marginBottom:18,alignItems:"flex-start"}}>
+          <img src={svc.img} style={{width:76,height:76,borderRadius:"50%",objectFit:"cover",border:`3px solid ${C.accent}`}}/>
+          <div>
+            <div style={{fontWeight:700,fontSize:17,color:C.navy,marginBottom:3}}>{svc.name}</div>
+            <div style={{fontSize:13,color:C.g400,marginBottom:6}}>{ICONS[svc.cat]} {svc.cat}</div>
+            <div style={{display:"flex",gap:6,alignItems:"center"}}>
+              <Stars r={svc.rating} sz={15}/>
+              <span style={{fontWeight:700,color:C.gold}}>{svc.rating}</span>
+              <span style={{color:C.g400,fontSize:13}}>({svc.reviews} reviews)</span>
+            </div>
+          </div>
+          <div style={{marginLeft:"auto"}}><Avail a={svc.avail}/></div>
+        </div>
+        <p style={{color:C.g600,fontSize:14,lineHeight:1.7,marginBottom:18}}>{svc.desc}</p>
+        <div style={{marginBottom:18}}>
+          <div style={{fontWeight:700,color:C.navy,marginBottom:10}}>Reviews</div>
+          {svc.revList.map((r,i)=><div key={i} style={{background:C.g100,borderRadius:8,padding:"9px 13px",marginBottom:7,fontSize:13,color:C.g600,lineHeight:1.5}}>⭐ "{r}"</div>)}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <WaBtn phone={svc.phone}/>
+          <button style={{background:C.g100,color:C.g600,border:"none",borderRadius:8,padding:"8px",fontWeight:600,cursor:"pointer",fontSize:12}}>🚩 Report Provider</button>
+        </div>
+      </Modal>;
+    }
+
+    // ═══════════════════════════════════
+    // ADD LISTING MODAL
+    // ═══════════════════════════════════
+    function AddModal({onClose}) {
+      const [type, setType] = useState("sale");
+      const [done, setDone] = useState(false);
+      const [f, setF] = useState({title:"",price:"",size:"",rooms:"",baths:"",desc:"",cat:"Electronics",zone:"Zone A"});
+      if(done) return <Modal onClose={onClose} title="Submitted!">
+        <div style={{textAlign:"center",padding:"24px 0"}}>
+          <div style={{fontSize:56,marginBottom:14}}>✅</div>
+          <h3 style={{color:C.navy,marginBottom:8}}>Listing Submitted for Review</h3>
+          <p style={{color:C.g500,fontSize:14,lineHeight:1.7}}>Your listing is pending admin approval. You'll be notified once it goes live.</p>
+          <button onClick={onClose} style={{background:C.navy,color:"#fff",border:"none",borderRadius:10,padding:"11px 24px",fontWeight:700,cursor:"pointer",marginTop:16}}>Done</button>
+        </div>
+      </Modal>;
+      return <Modal onClose={onClose} title="Post New Listing">
+        <div style={{display:"flex",gap:7,marginBottom:18}}>
+          {[["sale","🏠 For Sale"],["rent","🔑 For Rent"],["item","📦 Used Item"],["service","🔧 Service"]].map(([v,l])=>
+            <button key={v} onClick={()=>setType(v)} style={{flex:1,padding:"8px 3px",border:`1.5px solid ${type===v?C.accent:C.g200}`,background:type===v?`${C.accent}18`:"#fff",color:type===v?C.accent:C.g500,borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:11}}>{l}</button>
+          )}
+        </div>
+        <form onSubmit={e=>{e.preventDefault();setDone(true);}} style={{display:"flex",flexDirection:"column",gap:11}}>
+          <input placeholder="Title" required value={f.title} onChange={e=>setF({...f,title:e.target.value})} style={IS}/>
+          <input placeholder="Price (EGP)" type="number" required value={f.price} onChange={e=>setF({...f,price:e.target.value})} style={IS}/>
+          {(type==="sale"||type==="rent")&&<>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:9}}>
+              <input placeholder="Area m²" type="number" value={f.size} onChange={e=>setF({...f,size:e.target.value})} style={IS}/>
+              <input placeholder="Rooms" type="number" value={f.rooms} onChange={e=>setF({...f,rooms:e.target.value})} style={IS}/>
+              <input placeholder="Baths" type="number" value={f.baths} onChange={e=>setF({...f,baths:e.target.value})} style={IS}/>
+            </div>
+            <select value={f.zone} onChange={e=>setF({...f,zone:e.target.value})} style={IS}><option>Zone A</option><option>Zone B</option><option>Zone C</option></select>
+          </>}
+          {type==="item"&&<select value={f.cat} onChange={e=>setF({...f,cat:e.target.value})} style={IS}><option>Electronics</option><option>Furniture</option><option>Appliances</option><option>Kids & Baby</option><option>Sports</option><option>Other</option></select>}
+          <textarea placeholder="Description..." rows={3} value={f.desc} onChange={e=>setF({...f,desc:e.target.value})} style={{...IS,resize:"vertical"}}/>
+          <div style={{border:`2px dashed ${C.g200}`,borderRadius:10,padding:"18px",textAlign:"center",color:C.g400,cursor:"pointer",fontSize:14}}>📷 Upload Photos (up to 10)<br/><span style={{fontSize:12}}>Click or drag & drop</span></div>
+          <div style={{background:`${C.warn}15`,border:`1px solid ${C.warn}`,borderRadius:8,padding:"9px 13px",fontSize:12,color:C.g600,lineHeight:1.5}}>⚠️ Listing will be reviewed by admin before going live.</div>
+          <button type="submit" style={{background:C.navy,color:"#fff",border:"none",borderRadius:10,padding:"12px",fontWeight:700,fontSize:14,cursor:"pointer"}}>Submit for Review</button>
+        </form>
+      </Modal>;
+    }
+
+    // ═══════════════════════════════════
+    // ADMIN DASHBOARD
+    // ═══════════════════════════════════
+    function AdminModal({onClose}) {
+      const [tab, setTab] = useState("overview");
+      const pending=[
+        {id:"L-201",title:"Twin House Zone B",user:"Khaled Ahmed",type:"Property Sale",t:"2h ago"},
+        {id:"L-202",title:"iPhone 15 Pro",user:"Sara Youssef",type:"Used Item",t:"5h ago"},
+        {id:"L-203",title:"Plumbing Service",user:"Hassan Ali",type:"Service",t:"1d ago"},
+      ];
+      return <Modal onClose={onClose} title="🛡️ Admin Dashboard" wide>
+        <div style={{display:"flex",gap:7,marginBottom:18,borderBottom:`1px solid ${C.g200}`,paddingBottom:14}}>
+          {[["overview","Overview"],["pending","Pending"],["users","Users"],["reports","Reports"]].map(([v,l])=>
+            <button key={v} onClick={()=>setTab(v)} style={{padding:"7px 14px",border:"none",background:tab===v?C.navy:C.g100,color:tab===v?"#fff":C.g500,borderRadius:8,cursor:"pointer",fontWeight:600,fontSize:13}}>{l}</button>
+          )}
+        </div>
+        {tab==="overview"&&<div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:11,marginBottom:18}}>
+            {[["1,247","Residents","👥",C.accent],["312","Listings","📋",C.ok],["8","Pending","⏳",C.warn],["3","Reports","🚩",C.red]].map(([v,l,ic,co])=>
+              <div key={l} style={{background:"#fff",border:`1px solid ${C.g200}`,borderRadius:12,padding:14,textAlign:"center"}}>
+                <div style={{fontSize:26,marginBottom:3}}>{ic}</div>
+                <div style={{fontWeight:800,fontSize:20,color:co}}>{v}</div>
+                <div style={{fontSize:12,color:C.g400}}>{l}</div>
+              </div>
+            )}
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:11}}>
+            <div style={{background:C.g100,borderRadius:12,padding:14}}>
+              <div style={{fontWeight:700,color:C.navy,marginBottom:10}}>Recent Activity</div>
+              {["New user: Layla Hassan","Approved: Garden Chalet","Report resolved: Item #4532","New service: AC Tech Pro"].map((a,i)=>
+                <div key={i} style={{fontSize:13,color:C.g600,padding:"7px 0",borderBottom:i<3?`1px solid ${C.g200}`:"none"}}>• {a}</div>
+              )}
+            </div>
+            <div style={{background:C.g100,borderRadius:12,padding:14}}>
+              <div style={{fontWeight:700,color:C.navy,marginBottom:10}}>Categories</div>
+              {[["Property Sale",42,C.accent],["Property Rent",28,C.navyMid],["Used Items",20,C.gold],["Services",10,C.ok]].map(([l,pct,co])=>
+                <div key={l} style={{marginBottom:9}}>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:12,marginBottom:2}}><span style={{color:C.g600}}>{l}</span><span style={{fontWeight:700,color:co}}>{pct}%</span></div>
+                  <div style={{height:5,background:C.g200,borderRadius:3,overflow:"hidden"}}><div style={{height:"100%",width:`${pct}%`,background:co,borderRadius:3}}/></div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>}
+        {tab==="pending"&&<div>
+          <div style={{color:C.g500,fontSize:13,marginBottom:10}}>{pending.length} listings awaiting approval</div>
+          {pending.map(p=><div key={p.id} style={{background:"#fff",border:`1px solid ${C.g200}`,borderRadius:10,padding:"13px 15px",marginBottom:9,display:"flex",alignItems:"center",gap:10}}>
+            <div style={{flex:1}}>
+              <div style={{fontWeight:700,color:C.navy,fontSize:14}}>{p.title}</div>
+              <div style={{fontSize:12,color:C.g400}}>{p.id} · {p.type} · {p.user} · {p.t}</div>
+            </div>
+            <button style={{background:C.ok,color:"#fff",border:"none",borderRadius:6,padding:"6px 11px",cursor:"pointer",fontWeight:700,fontSize:13}}>Approve</button>
+            <button style={{background:C.red,color:"#fff",border:"none",borderRadius:6,padding:"6px 11px",cursor:"pointer",fontWeight:700,fontSize:13}}>Reject</button>
+          </div>)}
+        </div>}
+        {tab==="users"&&<div>
+          <div style={{background:C.g100,borderRadius:8,padding:"9px 13px",marginBottom:10,display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr",gap:7,fontSize:12,fontWeight:700,color:C.g500}}>
+            <span>User</span><span>Role</span><span>Listings</span><span>Action</span>
+          </div>
+          {[{name:"Ahmed Hassan",email:"ahmed@example.com",role:"Resident",n:3},{name:"Sara Ibrahim",email:"sara@example.com",role:"Provider",n:1},{name:"Karim Mostafa",email:"karim@example.com",role:"Resident",n:5}].map(u=>
+            <div key={u.email} style={{padding:"11px 13px",borderBottom:`1px solid ${C.g100}`,display:"grid",gridTemplateColumns:"2fr 1fr 1fr 1fr",gap:7,alignItems:"center"}}>
+              <div><div style={{fontWeight:600,color:C.navy,fontSize:14}}>{u.name}</div><div style={{fontSize:11,color:C.g400}}>{u.email}</div></div>
+              <Bdg text={u.role} color={u.role==="Provider"?C.gold:C.accent}/>
+              <span style={{color:C.g600,fontSize:13}}>{u.n}</span>
+              <button style={{background:C.red,color:"#fff",border:"none",borderRadius:6,padding:"5px 9px",cursor:"pointer",fontSize:11,fontWeight:600}}>Suspend</button>
+            </div>
+          )}
+        </div>}
+        {tab==="reports"&&<div>
+          {[{id:"R-1",listing:"LG AC — Appliances",reporter:"Omar K.",reason:"Price misleading",t:"1h ago"},{id:"R-2",listing:"Villa Zone A",reporter:"Nadia F.",reason:"Fake listing",t:"3h ago"}].map(r=>
+            <div key={r.id} style={{background:`${C.red}08`,border:`1px solid ${C.red}30`,borderRadius:10,padding:13,marginBottom:9}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:5}}><span style={{fontWeight:700,color:C.red,fontSize:13}}>🚩 {r.id}</span><span style={{color:C.g400,fontSize:12}}>{r.t}</span></div>
+              <div style={{fontSize:14,color:C.navy,fontWeight:600,marginBottom:2}}>{r.listing}</div>
+              <div style={{fontSize:13,color:C.g500,marginBottom:7}}>By: {r.reporter} · "{r.reason}"</div>
+              <div style={{display:"flex",gap:7}}>
+                <button style={{background:C.red,color:"#fff",border:"none",borderRadius:6,padding:"6px 11px",cursor:"pointer",fontWeight:700,fontSize:12}}>Remove</button>
+                <button style={{background:C.g200,color:C.g600,border:"none",borderRadius:6,padding:"6px 11px",cursor:"pointer",fontWeight:600,fontSize:12}}>Dismiss</button>
+              </div>
+            </div>
+          )}
+        </div>}
+      </Modal>;
+    }
+
+    // ═══════════════════════════════════
+    // MAIN APP
+    // ═══════════════════════════════════
+    function App() {
+      const [tab, setTab] = useState("sale");
+      const [q, setQ] = useState(""); const [qi, setQi] = useState("");
+      const [user, setUser] = useState(null);
+      const [modal, setModal] = useState(null);
+      const [sel, setSel] = useState(null);
+      const [catF, setCatF] = useState("All");
+      const [typeF, setTypeF] = useState("All");
+      const [zoneF, setZoneF] = useState("All");
+
+      const search = e => { e.preventDefault(); setQ(qi); };
+      const openItem = (item, type) => { setSel(item); setModal(type); };
+
+      const filtProp = data => data.filter(p => {
+        if(q && !p.title.toLowerCase().includes(q.toLowerCase())) return false;
+        if(typeF!=="All" && p.type!==typeF) return false;
+        if(zoneF!=="All" && p.zone!==zoneF) return false;
+        return true;
+      });
+      const filtItems = ITEMS.filter(it => {
+        if(q && !it.title.toLowerCase().includes(q.toLowerCase())) return false;
+        if(catF!=="All" && it.cat!==catF) return false;
+        return true;
+      });
+      const filtSvcs = SERVICES.filter(s => {
+        if(q && !s.name.toLowerCase().includes(q.toLowerCase()) && !s.cat.toLowerCase().includes(q.toLowerCase())) return false;
+        if(catF!=="All" && s.cat!==catF) return false;
+        return true;
+      });
+
+      const TABS = [{id:"sale",label:"🏠 For Sale"},{id:"rent",label:"🔑 For Rent"},{id:"items",label:"📦 Used Items"},{id:"services",label:"🔧 Services"}];
+
+      return <div style={{fontFamily:"'Segoe UI',-apple-system,sans-serif",background:C.offWhite,minHeight:"100vh"}}>
+
+        {/* HEADER */}
+        <header style={{background:C.navy,position:"sticky",top:0,zIndex:100,boxShadow:"0 2px 20px rgba(0,0,0,0.2)"}}>
+          <div style={{maxWidth:1200,margin:"0 auto",padding:"0 20px",display:"flex",alignItems:"center",height:64,gap:16}}>
+            <div style={{display:"flex",alignItems:"center",gap:10,minWidth:"fit-content"}}>
+              <div style={{width:36,height:36,background:`linear-gradient(135deg,${C.gold},${C.accent})`,borderRadius:10,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>🏖</div>
+              <div>
+                <div style={{fontWeight:800,fontSize:15,color:"#fff",letterSpacing:"0.01em"}}>Makadi Heights</div>
+                <div style={{fontSize:10,color:C.accentLight,letterSpacing:"0.08em"}}>PRIVATE MARKETPLACE</div>
+              </div>
+            </div>
+            <form onSubmit={search} style={{flex:1,maxWidth:440,position:"relative"}}>
+              <input placeholder="Search listings, services..." value={qi} onChange={e=>setQi(e.target.value)} style={{width:"100%",background:"rgba(255,255,255,0.1)",border:"1.5px solid rgba(255,255,255,0.2)",borderRadius:10,padding:"9px 40px 9px 16px",color:"#fff",fontSize:14,outline:"none",boxSizing:"border-box"}}/>
+              <button type="submit" style={{position:"absolute",right:10,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer"}}>
+                <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={C.accentLight} strokeWidth={2.5}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+              </button>
+            </form>
+            <div style={{marginLeft:"auto",display:"flex",gap:8,alignItems:"center"}}>
+              {user&&<button onClick={()=>setModal("add")} style={{background:C.gold,color:C.navy,border:"none",borderRadius:8,padding:"8px 13px",fontWeight:700,fontSize:13,cursor:"pointer"}}>+ Post Listing</button>}
+              {user&&user.role==="admin"&&<button onClick={()=>setModal("admin")} style={{background:C.red,color:"#fff",border:"none",borderRadius:8,padding:"8px 13px",fontWeight:700,fontSize:13,cursor:"pointer"}}>🛡️ Admin</button>}
+              {user?<div style={{display:"flex",alignItems:"center",gap:8}}>
+                <div style={{width:34,height:34,borderRadius:"50%",background:`linear-gradient(135deg,${C.accent},${C.gold})`,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:700,color:"#fff",fontSize:15}}>{user.name[0]}</div>
+                <button onClick={()=>setUser(null)} style={{background:"rgba(255,255,255,0.1)",color:"#fff",border:"none",borderRadius:8,padding:"6px 10px",cursor:"pointer",fontSize:12}}>Sign Out</button>
+              </div>:<button onClick={()=>setModal("auth")} style={{background:C.accent,color:"#fff",border:"none",borderRadius:8,padding:"9px 18px",fontWeight:700,fontSize:14,cursor:"pointer"}}>Sign In</button>}
+            </div>
+          </div>
+        </header>
+
+        {/* HERO */}
+        <div style={{background:`linear-gradient(135deg,${C.navy} 0%,${C.navyMid} 50%,${C.blue} 100%)`,padding:"40px 20px 0"}}>
+          <div style={{maxWidth:1200,margin:"0 auto"}}>
+            <div style={{textAlign:"center",marginBottom:30}}>
+              <h1 style={{color:"#fff",fontSize:"clamp(20px,4vw,36px)",fontWeight:800,marginBottom:8,letterSpacing:"-0.02em"}}>Makadi Heights Private Marketplace</h1>
+              <p style={{color:C.accentLight,fontSize:"clamp(13px,2vw,15px)"}}>Exclusively for verified residents of Makadi Heights, Hurghada</p>
+            </div>
+            <div style={{display:"flex",justifyContent:"center",gap:32,marginBottom:26}}>
+              {[["1,247","Residents"],["312","Active Listings"],["98%","Verified Users"]].map(([n,l])=>
+                <div key={l} style={{textAlign:"center"}}>
+                  <div style={{fontSize:20,fontWeight:800,color:C.gold}}>{n}</div>
+                  <div style={{fontSize:12,color:C.accentLight}}>{l}</div>
+                </div>
+              )}
+            </div>
+            <div style={{display:"flex",justifyContent:"center"}}>
+              {TABS.map(t=><button key={t.id} onClick={()=>{setTab(t.id);setQ("");setQi("");setCatF("All");setTypeF("All");setZoneF("All");}} style={{padding:"12px 22px",border:"none",background:tab===t.id?"#fff":"transparent",color:tab===t.id?C.navy:"rgba(255,255,255,0.7)",fontWeight:700,fontSize:14,cursor:"pointer",borderRadius:"10px 10px 0 0",transition:"all 0.2s"}}>{t.label}</button>)}
+            </div>
+          </div>
+        </div>
+
+        {/* NOTICE */}
+        <div style={{background:`linear-gradient(90deg,${C.gold}20,${C.gold}10)`,borderBottom:`1px solid ${C.gold}40`,padding:"9px 20px",textAlign:"center",fontSize:12,color:C.navy}}>
+          <span style={{fontWeight:700,color:C.gold}}>⚠️ Verified Residents Only:</span> Only verified residents of Makadi Heights are allowed to post listings or services. Administration reserves the right to remove any unverified account.
+        </div>
+
+        {/* CONTENT */}
+        <main style={{maxWidth:1200,margin:"0 auto",padding:"24px 20px"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
+            <div>
+              <h2 style={{margin:0,fontSize:20,fontWeight:800,color:C.navy}}>{TABS.find(t=>t.id===tab)?.label}</h2>
+              {q&&<div style={{fontSize:13,color:C.g400,marginTop:2}}>Results for: <strong>"{q}"</strong> <span onClick={()=>{setQ("");setQi("");}} style={{color:C.accent,cursor:"pointer"}}>Clear</span></div>}
+            </div>
+            {!user&&<button onClick={()=>setModal("auth")} style={{background:C.navy,color:"#fff",border:"none",borderRadius:8,padding:"9px 15px",fontWeight:700,fontSize:13,cursor:"pointer"}}>+ Post Listing</button>}
+          </div>
+
+          {/* FILTERS */}
+          {(tab==="sale"||tab==="rent")&&<div style={{display:"flex",gap:9,flexWrap:"wrap",marginBottom:18}}>
+            {[["All","Villa","Twin House","Chalet","Studio","Penthouse"]].flat().map(v=><select key="t" onChange={e=>setTypeF(e.target.value)} value={typeF} style={{border:`1.5px solid ${C.g200}`,borderRadius:8,padding:"7px 11px",fontSize:13,color:C.navy,background:"#fff",cursor:"pointer",outline:"none"}}>{["All","Villa","Twin House","Chalet","Studio","Penthouse"].map(o=><option key={o}>{o}</option>)}</select>).slice(0,1)}
+            <select onChange={e=>setZoneF(e.target.value)} value={zoneF} style={{border:`1.5px solid ${C.g200}`,borderRadius:8,padding:"7px 11px",fontSize:13,color:C.navy,background:"#fff",cursor:"pointer",outline:"none"}}>
+              {["All","Zone A","Zone B","Zone C"].map(o=><option key={o}>{o}</option>)}
+            </select>
+            {(typeF!=="All"||zoneF!=="All")&&<button onClick={()=>{setTypeF("All");setZoneF("All");}} style={{background:C.red,color:"#fff",border:"none",borderRadius:8,padding:"7px 13px",cursor:"pointer",fontWeight:600,fontSize:13}}>✕ Clear</button>}
+          </div>}
+          {tab==="items"&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:18}}>
+            {["All","Electronics","Furniture","Appliances","Kids & Baby","Sports","Other"].map(c=><button key={c} onClick={()=>setCatF(c)} style={{padding:"6px 14px",border:`1.5px solid ${catF===c?C.accent:C.g200}`,background:catF===c?`${C.accent}18`:"#fff",color:catF===c?C.accent:C.g500,borderRadius:20,cursor:"pointer",fontWeight:600,fontSize:13}}>{c}</button>)}
+          </div>}
+          {tab==="services"&&<div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:18}}>
+            {["All","Electrician","Plumber","AC Technician","Appliances Repair","Restaurant","Ride Service"].map(c=><button key={c} onClick={()=>setCatF(c)} style={{padding:"6px 14px",border:`1.5px solid ${catF===c?C.accent:C.g200}`,background:catF===c?`${C.accent}18`:"#fff",color:catF===c?C.accent:C.g500,borderRadius:20,cursor:"pointer",fontWeight:600,fontSize:13}}>{c}</button>)}
+          </div>}
+
+          {/* GRIDS */}
+          {tab==="sale"&&(()=>{const d=filtProp(SALE);return d.length?<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:18}}>{d.map(p=><PropCard key={p.id} item={p} isRent={false} onClick={()=>openItem(p,"prop")}/>)}</div>:<Empty q={q}/>;})()}
+          {tab==="rent"&&(()=>{const d=filtProp(RENT);return d.length?<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:18}}>{d.map(p=><PropCard key={p.id} item={p} isRent={true} onClick={()=>openItem(p,"proprent")}/>)}</div>:<Empty q={q}/>;})()}
+          {tab==="items"&&(filtItems.length?<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(250px,1fr))",gap:18}}>{filtItems.map(it=><ItemCard key={it.id} item={it} onClick={()=>openItem(it,"item")}/>)}</div>:<Empty q={q}/>)}
+          {tab==="services"&&<>
+            <div style={{background:`${C.navy}08`,border:`1px solid ${C.navy}20`,borderRadius:10,padding:"11px 15px",marginBottom:16,fontSize:13,color:C.navy}}>
+              🔒 <strong>Verified Service Providers Only.</strong> All providers are vetted and approved by Makadi Heights management.
+            </div>
+            {filtSvcs.length?<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(270px,1fr))",gap:18}}>{filtSvcs.map(s=><ServiceCard key={s.id} svc={s} onClick={()=>openItem(s,"svc")}/>)}</div>:<Empty q={q}/>}
+          </>}
+        </main>
+
+        {/* FOOTER */}
+        <footer style={{background:C.navy,color:"rgba(255,255,255,0.55)",padding:"28px 20px",marginTop:40}}>
+          <div style={{maxWidth:1200,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:14}}>
+            <div>
+              <div style={{fontWeight:800,color:"#fff",fontSize:15,marginBottom:3}}>🏖 Makadi Heights</div>
+              <div style={{fontSize:12}}>Private Marketplace — Hurghada, Red Sea</div>
+            </div>
+            <div style={{display:"flex",gap:18,fontSize:13}}>
+              {["Terms of Use","Privacy Policy","Contact Admin","Report Issue"].map(l=><span key={l} style={{cursor:"pointer"}}>{l}</span>)}
+            </div>
+            <div style={{fontSize:12}}>© 2025 Makadi Heights. All rights reserved.</div>
+          </div>
+        </footer>
+
+        {/* DEMO BUTTONS */}
+        {!user&&<div style={{position:"fixed",bottom:20,right:20,background:C.navy,color:"#fff",padding:"10px 15px",borderRadius:10,fontSize:12,boxShadow:"0 4px 20px rgba(0,0,0,0.25)",zIndex:50,display:"flex",alignItems:"center",gap:8}}>
+          👋 Demo:
+          <button onClick={()=>setUser({name:"Admin User",email:"admin@makadi.com",role:"admin",phone:"+201000000000"})} style={{background:C.gold,color:C.navy,border:"none",borderRadius:6,padding:"3px 10px",cursor:"pointer",fontWeight:700,fontSize:12}}>Admin</button>
+          <button onClick={()=>setUser({name:"Ahmed Hassan",email:"ahmed@makadi.com",role:"resident",phone:"+201001234567"})} style={{background:C.accent,color:"#fff",border:"none",borderRadius:6,padding:"3px 10px",cursor:"pointer",fontWeight:700,fontSize:12}}>Resident</button>
+        </div>}
+
+        {/* MODALS */}
+        {modal==="auth"&&<AuthModal onClose={()=>setModal(null)} onLogin={u=>{setUser(u);setModal(null);}}/>}
+        {modal==="add"&&<AddModal onClose={()=>setModal(null)}/>}
+        {modal==="admin"&&<AdminModal onClose={()=>setModal(null)}/>}
+        {(modal==="prop"||modal==="proprent")&&sel&&<PropDetail item={sel} isRent={modal==="proprent"} onClose={()=>setModal(null)}/>}
+        {modal==="item"&&sel&&<ItemDetail item={sel} onClose={()=>setModal(null)}/>}
+        {modal==="svc"&&sel&&<ServiceDetail svc={sel} onClose={()=>setModal(null)}/>}
+      </div>;
+    }
+
+    function Empty({q}) {
+      return <div style={{textAlign:"center",padding:"60px 20px",color:C.g400}}>
+        <div style={{fontSize:46,marginBottom:10}}>🔍</div>
+        <div style={{fontSize:15,fontWeight:600,marginBottom:5}}>{q?`No results for "${q}"`:"No listings found"}</div>
+        <div style={{fontSize:13}}>Try adjusting your filters or search term</div>
+      </div>;
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+  </script>
+</body>
+</html>
